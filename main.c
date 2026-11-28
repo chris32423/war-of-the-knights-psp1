@@ -113,12 +113,12 @@ static void reset(void) {
     for (int i = 0; i < NU; i++) { u[i].team = i < 8 ? 0 : 1; spawn(i); }
     for (int i = 0; i < 8; i++) pj[i].on = 0;
 }
-static void kill(int v) { u[v].alive = 0; u[v].rs = v == 0 ? 4.f : 6.f; tk[u[v].team] -= 1.f; }
+static void knock_out(int v) { u[v].alive = 0; u[v].rs = v == 0 ? 4.f : 6.f; tk[u[v].team] -= 1.f; }
 static void hit(int v, float dmg) {
     if (!u[v].alive) return;
     if (v == 0 && blk > 0) dmg *= .3f;
     u[v].hp -= dmg;
-    if (u[v].hp <= 0) kill(v);
+    if (u[v].hp <= 0) knock_out(v);
 }
 static int nearest(int i, float maxd) {
     int b = -1; float bd = maxd * maxd;
@@ -222,8 +222,10 @@ static void update(float dt, SceCtrlData *pad, unsigned int pressed) {
                 u[i].x -= dx * k; u[i].z -= dz * k; u[j].x += dx * k; u[j].z += dz * k;
             }
         }
-        if (u[i].x > 150) u[i].x = 150; if (u[i].x < -150) u[i].x = -150;
-        if (u[i].z > 150) u[i].z = 150; if (u[i].z < -150) u[i].z = -150;
+        if (u[i].x > 150) { u[i].x = 150; }
+        if (u[i].x < -150) { u[i].x = -150; }
+        if (u[i].z > 150) { u[i].z = 150; }
+        if (u[i].z < -150) { u[i].z = -150; }
     }
 
     /* banderas y puntos */
@@ -234,7 +236,8 @@ static void update(float dt, SceCtrlData *pad, unsigned int pressed) {
             if (u[i].alive && d2(u[i].x, u[i].z, FX[f], FZ[f]) < 36.f) { if (u[i].team) c++; else a++; }
         int diff = a - c; if (diff > 3) diff = 3; if (diff < -3) diff = -3;
         cap[f] += diff * .2f * dt;
-        if (cap[f] > 1) cap[f] = 1; if (cap[f] < -1) cap[f] = -1;
+        if (cap[f] > 1) { cap[f] = 1; }
+        if (cap[f] < -1) { cap[f] = -1; }
         if (cap[f] >= 1) own[f] = 0;
         else if (cap[f] <= -1) own[f] = 1;
         else if (own[f] == 0 && cap[f] <= 0) own[f] = -1;
